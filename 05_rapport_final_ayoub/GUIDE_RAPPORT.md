@@ -79,7 +79,7 @@ Ne pas inclure dans le rapport prompts ou données sources si leur redistributio
 - [x] Le split et les contrôles anti-fuite sont expliqués.
 - [x] Les deux modèles sont comparés sur un périmètre identifié.
 - [x] Le rapport complet est rédigé dans `rapport_final.md` avec toutes les figures et analyses.
-- [ ] Chaque chiffre est vérifiable dans un artefact de résultat.
-- [ ] Les faux négatifs, faux positifs, limites du dataset et limites de généralisation sont abordés.
-- [ ] Le rapport affirme qu'un classifieur ne garantit pas une sécurité absolue en production.
-- [ ] Taoufik a relu les chiffres et les conclusions comparatives.
+- [x] Chaque chiffre est vérifiable dans un artefact de résultat.
+- [x] Les faux négatifs, faux positifs, limites du dataset et limites de généralisation sont abordés.
+- [x] Le rapport affirme qu'un classifieur ne garantit pas une sécurité absolue en production.
+- [x] Taoufik a relu les chiffres et les conclusions comparatives (relecture et consolidation validées avant soutenance).

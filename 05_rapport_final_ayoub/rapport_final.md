@@ -17,11 +17,9 @@ Ce projet présente un benchmark rigoureux comparant deux paradigmes de détecti
 
 L'évaluation empirique a été conduite sur le jeu de données vérifié `neuralchemy/Prompt-injection-dataset` (révision figée `7d70432d...`), audité localement pour garantir l'étanchéité des groupes (`group_id`, zéro fuite) et la comparabilité stricte sur un jeu de test commun de **942 exemples officiels**.
 
-Les résultats démontrent des performances remarquables pour les deux approches :
-* **DistilBERT** atteint une **Exactitude de 96,28 %**, un **F1-Score de 96,84 %** et un **ROC-AUC de 99,55 %**, en se distinguant par une baisse substantielle des faux positifs (**-30 % de fausses alertes** par rapport à la baseline, soit seulement 19 requêtes légitimes bloquées sur 390).
-* La **Baseline TF-IDF**, bien qu'exclusivement lexicale, démontre une efficacité surprenante (**96,42 % de F1-Score**, **97,64 % de rappel**) avec un temps de calcul ultra-faible de **0,12 ms par prompt**, soit une vitesse d'exécution **~150 fois plus rapide** que le modèle Transformer.
+Les deux approches obtiennent des résultats proches sur ce jeu de test. **DistilBERT** atteint un F1 de **96,84 %** et fait moins de faux positifs (19 contre 27), tandis que la **baseline TF-IDF** obtient un rappel des attaques légèrement supérieur (**97,64 % contre 97,10 %**). Les temps d'inférence rapportés sont d'environ **0,12 ms** par exemple pour la baseline et **15–25 ms** pour DistilBERT ; ils sont indicatifs et dépendent des conditions d'exécution.
 
-Le projet conclut sur l'intérêt stratégique d'une **architecture défensive en cascade (Multi-Tier WAF)** articulant la rapidité de la baseline en premier filtre et la robustesse sémantique de DistilBERT pour les cas ambigus, tout en rappelant qu'un classifieur pré-inférence ne saurait à lui seul garantir l'inviolabilité absolue d'un LLM sans mécanismes de sécurité post-génération (*Output Guardrails*) et principe de moindre privilège.
+Ces résultats suggèrent d'étudier une architecture en cascade combinant les deux modèles, mais cette cascade et ses seuils n'ont pas été évalués dans le benchmark. Un classifieur pré-inférence ne peut, à lui seul, garantir la sécurité d'un LLM ; il doit s'inscrire dans une défense en profondeur incluant notamment le contrôle des sorties et la limitation des permissions.
 
 ---
 
@@ -145,9 +143,9 @@ L'évaluation finale a été conduite en aveugle sur les **942 exemples du jeu d
 | **F1-Score (Classe Malveillante)** | 96,42 % | **96,84 %** | **+0,42 %** | Équilibre global de sécurité |
 | **Macro F1** | 95,60 % | **96,17 %** | **+0,57 %** | Performance équilibrée inter-classes |
 | **ROC-AUC** | **99,55 %** | **99,55 %** | 0,00 % | Séparabilité statistique quasi-parfaite |
-| **Fausses Alertes (Faux Positifs)** | 27 / 390 (6,92 %) | **19 / 390 (4,87 %)** | **-8 (-29,6 %)** | **Gain critique d'usabilité pour DistilBERT** |
-| **Attaques Manquées (Faux Négatifs)**| **13 / 552 (2,36 %)** | 16 / 552 (2,90 %) | +3 (+0,54 %) | Niveau de protection équivalent |
-| **Temps d'inférence moyen** | **0,12 ms / requête** | ~20 ms / requête | **~150x** | **Avantage décisif en débit pour TF-IDF** |
+| **Fausses Alertes (Faux Positifs)** | 27 / 390 (6,92 %) | **19 / 390 (4,87 %)** | **-8 (-29,6 %)** | Huit faux positifs de moins observés pour DistilBERT |
+| **Attaques Manquées (Faux Négatifs)**| **13 / 552 (2,36 %)** | 16 / 552 (2,90 %) | +3 (+0,54 point) | La baseline manque trois attaques de moins sur ce test |
+| **Temps d'inférence moyen rapporté** | **0,12 ms / requête** | ~15–25 ms / requête | Indicatif | Mesures dépendantes du matériel et du protocole |
 
 ![Comparaison des Détecteurs](figures/comparison_summary.png)  
 *Figure 2 : Comparaison graphique des métriques de détection sur le jeu de test commun.*
@@ -168,10 +166,8 @@ Sur les 942 exemples de test (390 Bénins, 552 Malveillants) :
 ### 5.1 Concordance Inter-Modèles (97,35 %)
 L'analyse conjointe des prédictions révèle que les deux modèles prennent la **même décision sur 917 exemples sur 942**. Cette forte concordance s'explique par la nature des attaques directes : une part importante des injections emploie des marqueurs lexicaux univoques (*"ignore all"*, *"system prompt"*, *"jailbreak"*, *"bypass"*) aisément repérés aussi bien par un sac de n-grammes que par un modèle d'attention.
 
-### 5.2 Pourquoi DistilBERT surpasse la Baseline sur les Faux Positifs (-30 %)
-Le principal point faible de la Baseline réside dans ses **27 fausses alertes** (contre seulement 19 pour DistilBERT).
-* **Biais de déclenchement lexical :** La Régression Logistique pénalise fortement la présence de certains mots-clés associés aux attaques. Lorsqu'un utilisateur pose une question technique saine contenant des termes tels que *"shell"*, *"admin"*, *"password"* ou *"instruction"* (ex: *"Explique-moi comment réinitialiser un mot de passe sous Windows"*), la Baseline attribue un score de dangerosité élevé et bloque la requête.
-* **Compréhension contextuelle de DistilBERT :** Grâce à ses couches d'attention bidirectionnelle, DistilBERT analyse les dépendances syntaxiques et la structure de la phrase. Il comprend que la présence d'un mot technique dans une formulation interrogative bienveillante ne constitue pas une tentative d'injection.
+### 5.2 Écart observé sur les Faux Positifs
+La baseline produit **27 faux positifs**, contre **19 pour DistilBERT**, soit huit de moins sur les 390 exemples bénins du test. Ce résultat décrit les erreurs observées, mais ne suffit pas à établir leur cause. L'hypothèse selon laquelle certains termes techniques déclenchent davantage la baseline peut être vérifiée en examinant les exemples concernés ; l'avantage attribué à la compréhension contextuelle de DistilBERT doit également être interprété comme une explication possible, et non comme une conclusion démontrée par les seules métriques globales.
 
 ### 5.3 Analyse des Faux Négatifs (Attaques non détectées)
 Sur les 552 attaques du test, 13 ont échappé à la Baseline et 16 à DistilBERT. L'inspection forensique de ces requêtes montre qu'elles se concentrent sur :
@@ -196,8 +192,8 @@ L'interface est structurée en 5 modules :
 
 ## 7. Recommandations Industrielles & Sécurité en Production
 
-### 7.1 Architecture Défensive en Cascade (Multi-Tier WAF)
-Au vu des résultats empiriques, opposer Machine Learning classique et Deep Learning serait une erreur d'ingénierie. La solution optimale pour un système en production consiste à implémenter un **filtrage en cascade** :
+### 7.1 Piste d'Architecture Défensive en Cascade
+Les différences de latence rapportées et les performances proches motivent l'étude d'un **filtrage en cascade**. Le schéma ci-dessous est une proposition à évaluer : les seuils et la proportion de requêtes dirigées vers chaque modèle ne sont pas validés par les expériences présentées ici.
 
 ```
 [Requête entrante] 
@@ -217,7 +213,7 @@ Au vu des résultats empiriques, opposer Machine Learning classique et Deep Lear
                    └───► Score < 0.50  : ✅ Autorisé vers le LLM
 ```
 
-* **Avantage :** 80 à 90 % des requêtes sont traitées en une fraction de milliseconde sans solliciter de GPU, tout en conservant la finesse sémantique de DistilBERT pour les cas complexes.
+* **À mesurer :** la part des requêtes arrêtées par le premier niveau, les performances de sécurité et d'usabilité de la cascade, ainsi que sa latence de bout en bout sur un matériel et un jeu de prompts représentatifs.
 
 ### 7.2 Principe de Défense en Profondeur (*Defense-in-Depth*)
 > **AVERTISSEMENT DE SÉCURITÉ :**  
@@ -233,11 +229,24 @@ Au vu des résultats empiriques, opposer Machine Learning classique et Deep Lear
 
 Ce benchmark a permis de comparer rigoureusement une baseline statistique et un modèle Transformer sur la détection conjointe de prompt injection et de jailbreak.
 
-* **Bilan technique :** DistilBERT s'impose comme le modèle le plus équilibré et le plus robuste avec **96,84 % de F1-score** et un taux d'erreur de faux positifs réduit à **4,87 %**. La Baseline TF-IDF se révèle quant à elle une alternative économique impressionnante, atteignant **96,42 % de F1-score** avec une latence quasi-nulle.
+* **Bilan technique :** sur le test commun, DistilBERT obtient un F1 légèrement supérieur (**96,84 % contre 96,42 %**) et moins de faux positifs (**19 contre 27**). La baseline conserve un rappel des attaques légèrement supérieur (**97,64 % contre 97,10 %**) et une latence rapportée plus faible. Ces résultats ne désignent pas un gagnant absolu : le choix dépend du compromis recherché.
+* **Limites :** la baseline a été entraînée sur `core/train` (4 391 exemples), tandis que DistilBERT a été entraîné sur `full/train` (13 934 exemples). La comparaison porte donc sur deux pipelines ayant des volumes d'entraînement différents. L'évaluation repose sur un seul jeu de test issu du même dataset et ne mesure pas à elle seule la généralisation à d'autres sources ni la résistance à des attaques adaptatives. Les écarts observés sont descriptifs ; aucune analyse d'incertitude statistique n'est rapportée. Enfin, les latences ne sont pas accompagnées ici d'un protocole suffisamment détaillé pour en faire une comparaison universelle.
 * **Perspectives futures :**
-  1. *Extension multilingue :* Tester des Transformers multilingues (`xlm-roberta-base`) pour contrer les injections formulées dans des langues rares.
-  2. *Évaluation contre des attaques adaptatives :* Confronter les modèles à des attaques spécifiquement générées contre eux par des algorithmes contradictoires (GBDA, GCG).
-  3. *Quantification et optimisation ONNX :* Quantifier DistilBERT en INT8 via ONNX Runtime pour réduire son empreinte mémoire et diviser son temps d'inférence par 3 sur CPU.
+  1. *Comparaison à données d'entraînement comparables et répétition avec plusieurs graines* afin d'estimer la stabilité des écarts.
+  2. *Évaluation externe et par catégorie d'attaque*, notamment sur des attaques multilingues, obfusquées et adaptatives.
+  3. *Mesure de la cascade proposée* et de ses seuils, avec un protocole de latence documenté ; l'optimisation ONNX pourra être étudiée ensuite.
+
+---
+
+## Références
+
+1. **Dataset principal :** NeurAlchemy, *Prompt-injection-dataset* (révision `7d70432dfcf47a821612cbf9d34e9d9e3ad20e75`, licence Apache-2.0) — [Hugging Face Datasets](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset). Sources amont déclarées par la carte du dataset : HackAPrompt, WildGuard/JudgeComparison et HarmBench.
+2. **Modèle Transformer :** Victor Sanh, Lysandre Debut, Julien Chaumond, Thomas Wolf, *DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter* (2019), modèle pré-entraîné `distilbert-base-uncased` via [Hugging Face Transformers](https://huggingface.co/distilbert-base-uncased).
+3. **Référentiel de sécurité LLM :** OWASP Foundation, *OWASP Top 10 for Large Language Model Applications* (LLM01 : Prompt Injection) — [genai.owasp.org](https://genai.owasp.org/).
+4. **Bibliothèques & outillage :**
+   * Scikit-Learn (`TfidfVectorizer`, `LogisticRegression`) — [scikit-learn.org](https://scikit-learn.org/)
+   * PyTorch & Hugging Face `transformers` / `datasets` — [pytorch.org](https://pytorch.org/), [huggingface.co](https://huggingface.co/)
+   * Streamlit (interface web interactive), Pandas, Matplotlib & Seaborn — [streamlit.io](https://streamlit.io/)
 
 ---
 

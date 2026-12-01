@@ -5,3 +5,5 @@ artifacts/
 outputs/
 data_local/
 figures/generated/
+# Copie isolée pour les expériences complémentaires et améliorations futures (non poussée avec le rendu principal)
+copie_projet/

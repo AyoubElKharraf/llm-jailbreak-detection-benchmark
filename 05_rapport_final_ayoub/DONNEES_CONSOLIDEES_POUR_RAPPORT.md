@@ -143,3 +143,12 @@ Il sert de **source unique de vérité** pour la rédaction finale du rapport pa
 3. **Limites du classifieur :**
    - Un classifieur statistique ne garantit jamais 100 % d'invulnérabilité (attaques adaptatives, encodages non vus).
 
+---
+
+## 🚀 VOLET D'AMÉLIORATION & TRAVAUX FUTURS (`copie_projet/`)
+
+Le dossier **`copie_projet/`** est conservé à part comme espace d'amélioration continue sans toucher au benchmark principal livré pour la soutenance (suivi complet dans `copie_projet/PROGRESS.md`) :
+- **`06_comparaison_donnees_egales/` :** Évaluation comparative complémentaire à volume d'entraînement strictement identique (`core/train`, 4 391 exemples pour TF-IDF et DistilBERT).
+- **`07_tests_requetes/` :** Sondes diagnostiques manuelles et jeu bilingue (FR/EN) pour étudier les faux positifs sur requêtes légitimes françaises/techniques et calibrer de futures améliorations (à exécuter sous Colab GPU).
+- **Évaluation de la cascade :** Tester ultérieurement les seuils et performances bout-en-bout d'une cascade TF-IDF → DistilBERT.
+
