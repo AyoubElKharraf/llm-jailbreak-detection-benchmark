@@ -145,10 +145,10 @@ Il sert de **source unique de vérité** pour la rédaction finale du rapport pa
 
 ---
 
-## 🚀 VOLET D'AMÉLIORATION & TRAVAUX FUTURS (`copie_projet/`)
+## 🚀 VOLET D'AMÉLIORATION & TRAVAUX FUTURS (`améliorations/`)
 
-Le dossier **`copie_projet/`** est conservé à part comme espace d'amélioration continue sans toucher au benchmark principal livré pour la soutenance (suivi complet dans `copie_projet/PROGRESS.md`) :
+Le dossier **`améliorations/`** est conservé à part comme espace d'amélioration continue sans toucher au benchmark principal livré pour la soutenance (suivi complet dans `améliorations/PROGRESS.md`) :
 - **`06_comparaison_donnees_egales/` :** Évaluation comparative complémentaire à volume d'entraînement strictement identique (`core/train`, 4 391 exemples pour TF-IDF et DistilBERT).
 - **`07_tests_requetes/` :** Sondes diagnostiques manuelles et jeu bilingue (FR/EN) pour étudier les faux positifs sur requêtes légitimes françaises/techniques et calibrer de futures améliorations (à exécuter sous Colab GPU).
-- **Évaluation de la cascade :** Tester ultérieurement les seuils et performances bout-en-bout d'une cascade TF-IDF → DistilBERT.
+- **`08_cascade_defense/` :** Évaluation empirique *post-hoc* de la cascade TF-IDF $\rightarrow$ DistilBERT et prototype modulaire de défense en profondeur (4 couches).
 

@@ -66,6 +66,6 @@ La comparaison porte sur la précision, le rappel, le F1-score et les matrices d
 - `03_distilbert_ayoub/` : guide de fine-tuning et d'export des prédictions.
 - `04_dashboard_comparaison_taoufik/` : guide de comparaison et de visualisation.
 - `05_rapport_final_ayoub/` : guide de rédaction et trame du rapport.
-- `copie_projet/` : espace isolé d'amélioration et d'expériences complémentaires (suivi détaillé dans `copie_projet/PROGRESS.md`), conservé séparément pour de futurs travaux sans modifier le projet principal (comparaison à données d'entraînement égales `06_comparaison_donnees_egales/`, sondes diagnostiques et bilingues `07_tests_requetes/`).
+- `améliorations/` : espace isolé d'amélioration et d'expériences complémentaires (suivi détaillé dans `améliorations/PROGRESS.md`), conservé séparément pour de futurs travaux sans modifier le projet principal (comparaison à données d'entraînement égales `06_comparaison_donnees_egales/`, sondes diagnostiques et bilingues `07_tests_requetes/`, filtrage en cascade et défense en profondeur `08_cascade_defense/`).
 
 Chaque dossier contient son propre guide détaillé : le README donne la vue d'ensemble, tandis que le guide du dossier décrit le travail à effectuer à cette étape.
